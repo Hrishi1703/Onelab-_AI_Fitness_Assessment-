@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Reconciliation Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <header>
+        <h1>Payment Reconciliation</h1>
+        <p class="subtitle">Why don't the books balance?</p>
+    </header>
+
+    <main>
+        <!-- Controls -->
+        <section class="controls">
+            <div class="control-group">
+                <label for="month">Month</label>
+                <input type="month" id="month" value="2026-02">
+            </div>
+            <div class="control-group">
+                <label for="txnCount">Transactions</label>
+                <input type="number" id="txnCount" value="500" min="50" max="5000">
+            </div>
+            <div class="control-group">
+                <label for="seed">Seed</label>
+                <input type="number" id="seed" value="42">
+            </div>
+            <button id="btnGenerate" onclick="generateData()">1. Generate Data</button>
+            <button id="btnReconcile" onclick="runReconciliation()" disabled>2. Run Reconciliation</button>
+        </section>
+
+        <!-- Status Banner -->
+        <section id="statusBanner" class="status-banner hidden">
+            <div class="status-badge" id="statusBadge">—</div>
+            <div class="totals">
+                <div class="total-item">
+                    <span class="label">Platform Total</span>
+                    <span class="value" id="platformTotal">—</span>
+                </div>
+                <div class="total-item">
+                    <span class="label">Bank Total</span>
+                    <span class="value" id="bankTotal">—</span>
+                </div>
+                <div class="total-item highlight">
+                    <span class="label">Net Difference</span>
+                    <span class="value" id="netDifference">—</span>
+                </div>
+                <div class="total-item">
+                    <span class="label">Explained</span>
+                    <span class="value" id="pctExplained">—</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- WHY Section — The Core Output -->
+        <section id="whySection" class="why-section hidden">
+            <h2>Why Don't the Totals Match?</h2>
+            <p id="summaryLine" class="summary-line"></p>
+            <table class="why-table">
+                <thead>
+                    <tr>
+                        <th>Priority</th>
+                        <th>Cause</th>
+                        <th>Impact</th>
+                        <th>Count</th>
+                        <th>Explanation</th>
+                        <th>Severity</th>
+                    </tr>
+                </thead>
+                <tbody id="whyTableBody"></tbody>
+                <tfoot>
+                    <tr class="total-row">
+                        <td colspan="2"><strong>TOTAL EXPLAINED</strong></td>
+                        <td id="totalExplained"><strong>—</strong></td>
+                        <td id="totalCount"><strong>—</strong></td>
+                        <td id="explanationPct"><strong>—</strong></td>
+                        <td></td>
+                    </tr>
+                    <tr class="unexplained-row hidden" id="unexplainedRow">
+                        <td colspan="2"><strong>UNEXPLAINED</strong></td>
+                        <td id="unexplainedAmount"><strong>—</strong></td>
+                        <td colspan="3" id="unexplainedNote"></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </section>
+
+        <!-- Charts -->
+        <section id="chartSection" class="chart-section hidden">
+            <div class="chart-container">
+                <h3>Impact by Cause</h3>
+                <canvas id="impactChart"></canvas>
+            </div>
+            <div class="stats-container">
+                <h3>Reconciliation Stats</h3>
+                <div class="stat-grid" id="statsGrid"></div>
+            </div>
+        </section>
+
+        <!-- Gap Details -->
+        <section id="detailSection" class="detail-section hidden">
+            <h2>Gap Details</h2>
+            <div class="filter-bar">
+                <button class="filter-btn active" onclick="filterGaps('all')">All</button>
+                <button class="filter-btn" onclick="filterGaps('cross_month_settlement')">Cross-Month</button>
+                <button class="filter-btn" onclick="filterGaps('duplicate_entry')">Duplicates</button>
+                <button class="filter-btn" onclick="filterGaps('rounding_drift')">Rounding</button>
+                <button class="filter-btn" onclick="filterGaps('orphan_refund')">Orphan Refunds</button>
+            </div>
+            <table class="detail-table">
+                <thead>
+                    <tr>
+                        <th>Type</th>
+                        <th>Transaction Ref</th>
+                        <th>Settlement Ref</th>
+                        <th>Expected</th>
+                        <th>Actual</th>
+                        <th>Difference</th>
+                        <th>Description</th>
+                    </tr>
+                </thead>
+                <tbody id="detailTableBody"></tbody>
+            </table>
+        </section>
+    </main>
+
+    <footer>
+        <p>Payment Reconciliation System — Onelab AI Fitness Assessment</p>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
